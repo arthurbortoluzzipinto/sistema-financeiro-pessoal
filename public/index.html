@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema Financeiro Pessoal</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --border: rgba(100, 116, 139, 0.16);
+      --text: #1f2937;
+      --muted: #64748b;
+      --accent: #3b82f6;
+      --income: #16a34a;
+      --expense: #dc2626;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, system-ui, sans-serif;
+      background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 100%);
+      color: var(--text);
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0 56px;
+      position: relative;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 1.05;
+    }
+
+    p.description {
+      margin: 14px 0 0;
+      max-width: 760px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .grid {
+      display: grid;
+      gap: 24px;
+      margin-top: 28px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 26px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .summary-box {
+      padding: 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      border: 1px solid rgba(59, 130, 246, 0.12);
+    }
+
+    .summary-box span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary-box strong {
+      display: block;
+      margin-top: 10px;
+      font-size: 1.75rem;
+    }
+
+    form {
+      display: grid;
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 10px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    input,
+    select,
+    button {
+      border: 1px solid rgba(100, 116, 139, 0.18);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    input,
+    select {
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 18px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    button {
+      cursor: pointer;
+      color: #fff;
+      background: var(--accent);
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    button:hover {
+      background: #2563eb;
+      transform: translateY(-1px);
+    }
+
+    .transaction-lists {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .transaction-card h2 {
+      margin-top: 0;
+    }
+
+    .transaction-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .transaction-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 18px;
+      background: #f8fafc;
+      border: 1px solid rgba(100, 116, 139, 0.16);
+    }
+
+    .transaction-meta {
+      display: grid;
+      gap: 6px;
+    }
+
+    .transaction-meta strong {
+      font-size: 1rem;
+    }
+
+    .transaction-meta span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .amount {
+      font-weight: 700;
+      text-align: right;
+      min-width: 110px;
+    }
+
+    .amount.income {
+      color: var(--income);
+    }
+
+    .amount.expense {
+      color: var(--expense);
+    }
+
+    .transaction-actions button {
+      background: transparent;
+      color: rgba(15, 23, 42, 0.6);
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.95rem;
+    }
+
+    .transaction-actions button:hover {
+      color: #b91c1c;
+    }
+
+    .charts {
+      display: grid;
+      gap: 22px;
+    }
+
+    .chart-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .chart-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .bar-track {
+      height: 14px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--expense);
+      transition: width 0.4s ease;
+    }
+
+    .monthly-summary {
+      display: grid;
+      gap: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid rgba(100, 116, 139, 0.18);
+      font-size: 0.96rem;
+    }
+
+    .badge.income {
+      color: #166534;
+      border-color: rgba(16, 185, 129, 0.2);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .badge.expense {
+      color: #7f1d1d;
+      border-color: rgba(239, 68, 68, 0.2);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    @media (max-width: 960px) {
+      .summary,
+      .transaction-lists {
+        grid-template-columns: 1fr;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        padding: 20px 0 40px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Sistema Financeiro Pessoal</h1>
+      <p class="description">Cadastre ganhos e gastos, veja o saldo atualizado, consulte o histórico e mantenha os dados salvos mesmo depois de fechar o navegador.</p>
+    </header>
+
+    <section class="card summary">
+      <div class="summary-box">
+        <span>Saldo disponível</span>
+        <strong id="balance">R$ 0,00</strong>
+      </div>
+      <div class="summary-box">
+        <span>Total de receitas</span>
+        <strong id="total-income">R$ 0,00</strong>
+      </div>
+      <div class="summary-box">
+        <span>Total de despesas</span>
+        <strong id="total-expense">R$ 0,00</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Nova movimentação</h2>
+      <form id="transaction-form">
+        <div class="row">
+          <div class="field">
+            <label for="description">Descrição</label>
+            <input id="description" type="text" placeholder="Ex: Salário, Mercado, Cinema" required>
+          </div>
+          <div class="field">
+            <label for="amount">Valor</label>
+            <input id="amount" type="number" step="0.01" min="0.01" placeholder="0,00" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="type">Tipo</label>
+            <select id="type" required>
+              <option value="income">Receita</option>
+              <option value="expense">Despesa</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="category">Categoria</label>
+            <select id="category" required></select>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Salvar movimentação</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card transaction-lists">
+      <div class="transaction-card">
+        <h2>Receitas</h2>
+        <small>Ganhos cadastrados.</small>
+        <ul id="income-list" class="transaction-list"></ul>
+      </div>
+      <div class="transaction-card">
+        <h2>Despesas</h2>
+        <small>Gastos cadastrados.</small>
+        <ul id="expense-list" class="transaction-list"></ul>
+      </div>
+    </section>
+
+    <section class="card charts">
+      <div>
+        <h2>Gastos por categoria</h2>
+        <div id="category-chart" class="chart-grid"></div>
+      </div>
+      <div>
+        <h2>Entradas e saídas do mês</h2>
+        <div class="monthly-summary">
+          <div class="badge income">
+            <span>Receitas no mês</span>
+            <strong id="month-income">R$ 0,00</strong>
+          </div>
+          <div class="badge expense">
+            <span>Despesas no mês</span>
+            <strong id="month-expense">R$ 0,00</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'sistema-financeiro-transacoes';
+    const transactionForm = document.getElementById('transaction-form');
+    const descriptionInput = document.getElementById('description');
+    const amountInput = document.getElementById('amount');
+    const typeSelect = document.getElementById('type');
+    const categorySelect = document.getElementById('category');
+    const incomeList = document.getElementById('income-list');
+    const expenseList = document.getElementById('expense-list');
+    const balanceElement = document.getElementById('balance');
+    const totalIncomeElement = document.getElementById('total-income');
+    const totalExpenseElement = document.getElementById('total-expense');
+    const categoryChart = document.getElementById('category-chart');
+    const monthIncomeElement = document.getElementById('month-income');
+    const monthExpenseElement = document.getElementById('month-expense');
+
+    const categories = {
+      income: [
+        { value: 'salario', label: 'Salário' },
+        { value: 'renda-extra', label: 'Renda extra' },
+        { value: 'investimentos', label: 'Investimentos' }
+      ],
+      expense: [
+        { value: 'alimentacao', label: 'Alimentação' },
+        { value: 'transporte', label: 'Transporte' },
+        { value: 'lazer', label: 'Lazer' },
+        { value: 'saude', label: 'Saúde' },
+        { value: 'moradia', label: 'Moradia' },
+        { value: 'outros', label: 'Outros' }
+      ]
+    };
+
+    let transactions = [];
+
+    const formatCurrency = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+
+    const loadCategories = () => {
+      categorySelect.innerHTML = categories[typeSelect.value]
+        .map((category) => `<option value="${category.value}">${category.label}</option>`)
+        .join('');
+    };
+
+    const getTransactions = () => {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? JSON.parse(stored) : [];
+    };
+
+    const saveTransactions = () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    };
+
+    const createTransactionItem = (transaction) => {
+      const item = document.createElement('li');
+      item.className = 'transaction-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'transaction-meta';
+      const title = document.createElement('strong');
+      title.textContent = transaction.description;
+      const details = document.createElement('span');
+      const date = new Date(transaction.date);
+      details.textContent = `${transaction.categoryLabel} • ${date.toLocaleDateString('pt-BR')}`;
+      meta.append(title, details);
+
+      const amount = document.createElement('div');
+      amount.className = `amount ${transaction.type}`;
+      amount.textContent = transaction.type === 'income'
+        ? `+ ${formatCurrency(transaction.amount)}`
+        : `- ${formatCurrency(transaction.amount)}`;
+
+      const actions = document.createElement('div');
+      actions.className = 'transaction-actions';
+      const deleteButton = document.createElement('button');
+      deleteButton.type = 'button';
+      deleteButton.textContent = 'Excluir';
+      deleteButton.addEventListener('click', () => removeTransaction(transaction.id));
+      actions.append(deleteButton);
+
+      item.append(meta, amount, actions);
+      return item;
+    };
+
+    const renderTransactions = () => {
+      incomeList.innerHTML = '';
+      expenseList.innerHTML = '';
+
+      transactions.filter((t) => t.type === 'income').forEach((transaction) => {
+        incomeList.appendChild(createTransactionItem(transaction));
+      });
+
+      transactions.filter((t) => t.type === 'expense').forEach((transaction) => {
+        expenseList.appendChild(createTransactionItem(transaction));
+      });
+    };
+
+    const calculateTotals = () => {
+      const incomeTotal = transactions
+        .filter((t) => t.type === 'income')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const expenseTotal = transactions
+        .filter((t) => t.type === 'expense')
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const balance = incomeTotal - expenseTotal;
+      balanceElement.textContent = formatCurrency(balance);
+      totalIncomeElement.textContent = formatCurrency(incomeTotal);
+      totalExpenseElement.textContent = formatCurrency(expenseTotal);
+    };
+
+    const renderCategoryChart = () => {
+      const expenses = transactions.filter((t) => t.type === 'expense');
+      const totalsByCategory = expenses.reduce((acc, transaction) => {
+        acc[transaction.categoryLabel] = (acc[transaction.categoryLabel] || 0) + transaction.amount;
+        return acc;
+      }, {});
+
+      const categoryData = Object.entries(totalsByCategory).sort((a, b) => b[1] - a[1]);
+      const highest = categoryData.length ? categoryData[0][1] : 1;
+
+      categoryChart.innerHTML = categoryData.length
+        ? categoryData.map(([category, total]) => {
+            const width = Math.max(6, Math.round((total / highest) * 100));
+            return `
+              <div class="chart-row">
+                <strong>${category} • ${formatCurrency(total)}</strong>
+                <div class="bar-track"><div class="bar-fill" style="width: ${width}%;"></div></div>
+              </div>
+            `;
+          }).join('')
+        : '<p style="color: var(--muted);">Nenhuma despesa registrada.</p>';
+    };
+
+    const renderMonthlyChart = () => {
+      const now = new Date();
+      const currentMonth = now.getMonth();
+      const currentYear = now.getFullYear();
+
+      const monthIncome = transactions
+        .filter((t) => t.type === 'income')
+        .filter((t) => {
+          const date = new Date(t.date);
+          return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+        })
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      const monthExpense = transactions
+        .filter((t) => t.type === 'expense')
+        .filter((t) => {
+          const date = new Date(t.date);
+          return date.getMonth() === currentMonth && date.getFullYear() === currentYear;
+        })
+        .reduce((sum, t) => sum + t.amount, 0);
+
+      monthIncomeElement.textContent = formatCurrency(monthIncome);
+      monthExpenseElement.textContent = formatCurrency(monthExpense);
+    };
+
+    const render = () => {
+      calculateTotals();
+      renderTransactions();
+      renderCategoryChart();
+      renderMonthlyChart();
+    };
+
+    const addTransaction = (event) => {
+      event.preventDefault();
+
+      const description = descriptionInput.value.trim();
+      const amount = Number(amountInput.value);
+      const type = typeSelect.value;
+      const categoryValue = categorySelect.value;
+      const categoryLabel = categorySelect.options[categorySelect.selectedIndex].text;
+
+      if (!description || !amount || amount <= 0) {
+        return;
+      }
+
+      transactions.unshift({
+        id: Date.now().toString(),
+        description,
+        amount,
+        type,
+        category: categoryValue,
+        categoryLabel,
+        date: new Date().toISOString()
+      });
+
+      saveTransactions();
+      render();
+      transactionForm.reset();
+      loadCategories();
+    };
+
+    const removeTransaction = (id) => {
+      transactions = transactions.filter((transaction) => transaction.id !== id);
+      saveTransactions();
+      render();
+    };
+
+    typeSelect.addEventListener('change', loadCategories);
+    transactionForm.addEventListener('submit', addTransaction);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      transactions = getTransactions();
+      loadCategories();
+      render();
+    });
+  </script>
+</body>
+</html>
